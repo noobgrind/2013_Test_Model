@@ -1,0 +1,39 @@
+import tweepy
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+import numpy as np
+
+# Setup
+bearer_token = "YOUR_BEARER_TOKEN"
+client = tweepy.Client(bearer_token=bearer_token)
+
+# User input
+player = input("Enter player name: ").strip()
+query = f"{player} -is:retweet lang:en"
+
+# Fetch tweets
+tweets = client.search_recent_tweets(query=query, max_results=50)
+tweet_texts = [tweet.text for tweet in tweets.data] if tweets.data else []
+
+# Sentiment analysis
+analyzer = SentimentIntensityAnalyzer()
+scores = [analyzer.polarity_scores(tweet)["compound"] for tweet in tweet_texts]
+avg_score = np.mean(scores) if scores else 0
+rating = round((avg_score + 1) * 50, 2)
+
+# Display results
+if tweet_texts:
+    print(f"\n🔹 Player: {player}")
+    print(f"🔹 Tweets analyzed: {len(tweet_texts)}")
+    print(f"🔹 Sentiment rating: {rating}%")
+    if avg_score > 0.05:
+        print("🔹 Overall sentiment: Positive 😄")
+    elif avg_score < -0.05:
+        print("🔹 Overall sentiment: Negative 😞")
+    else:
+        print("🔹 Overall sentiment: Neutral 😐")
+
+    print("\nSample tweets:")
+    for t in tweet_texts[:3]:
+        print("-", t)
+else:
+    print(f"No tweets found for {player}.")
